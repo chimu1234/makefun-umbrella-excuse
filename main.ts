@@ -48,6 +48,29 @@ for (const beat of beats) {
   cursor = at;
 }
 
+// Exact coordinates must each appear exactly once and in beat order, so the
+// scene stays a single witnessed sequence rather than a repeated summary:
+// the timestamp opens the line, then the boot, the pocket search, and the
+// soaked shirt land as distinct, non-duplicated evidence.
+const coordinates = ["8:14", "car boot", "every pocket", "shirt soaked"];
+if (!entry.startsWith("8:14:")) {
+  fail("entry must open with the exact 8:14 timestamp");
+}
+let coordinateCursor = -1;
+for (const coordinate of coordinates) {
+  const first = entry.indexOf(coordinate);
+  if (first === -1) {
+    fail(`missing exact coordinate: ${coordinate}`);
+  }
+  if (entry.indexOf(coordinate, first + coordinate.length) !== -1) {
+    fail(`exact coordinate must appear exactly once: ${coordinate}`);
+  }
+  if (first <= coordinateCursor) {
+    fail(`exact coordinate out of beat order: ${coordinate}`);
+  }
+  coordinateCursor = first;
+}
+
 // No saturated metaphor-only excuse wording: the verdict must be carried by
 // the witnessed physical scene, not by a personified summary. This also
 // keeps out the brief's own example clusters (taxi, borrowed forever, fear
